@@ -154,10 +154,10 @@ export default function PracticalCalc() {
     setResult(null);
     setErrors([]);
     setPickWin(false);
-    // 親以外のアガリ＝親が流れるので、本場・供託をリセット（親のアガリは連荘なので持ち越す）
-    const keep = input.oya;
-    const honba = keep ? input.honba : 0;
-    const kyotaku = keep ? input.kyotaku : 0;
+    // 供託はアガリで全部取られるので常にリセット。
+    // 本場は親のアガリ(連荘)なら持ち越し、親以外のアガリならリセット
+    const honba = input.oya ? input.honba : 0;
+    const kyotaku = 0;
     saveSticky({ oya: input.oya, roundWind: input.roundWind, seatWind: input.seatWind, honba, kyotaku });
     // 次のアガリの入力は画面の一番上（手牌入力）から始める
     window.scrollTo({ top: 0, left: 0 });
