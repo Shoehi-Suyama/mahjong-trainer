@@ -77,5 +77,14 @@ export function useCalcHistory() {
 
   const clear = useCallback(() => setHistory([]), []);
 
-  return { history, add, clear, sticky: loadSticky() };
+  /** 次のアガリへ移る時など、持ち越し条件だけを更新する */
+  const saveSticky = useCallback((s: StickyConditions) => {
+    try {
+      localStorage.setItem(STICKY_KEY, JSON.stringify(s));
+    } catch {
+      /* noop */
+    }
+  }, []);
+
+  return { history, add, clear, saveSticky, sticky: loadSticky() };
 }

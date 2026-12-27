@@ -54,7 +54,7 @@ const OTHER_YAKU: { key: keyof PracticalInput; label: string }[] = [
 ];
 
 export default function PracticalCalc() {
-  const { history, add, clear, sticky } = useCalcHistory();
+  const { history, add, clear, saveSticky, sticky } = useCalcHistory();
 
   const [input, setInput] = useState<PracticalInput>(() => {
     const base = emptyPracticalInput();
@@ -154,8 +154,17 @@ export default function PracticalCalc() {
     setResult(null);
     setErrors([]);
     setPickWin(false);
+    // 親以外のアガリ＝親が流れるので、本場・供託をリセット（親のアガリは連荘なので持ち越す）
+    const keep = input.oya;
+    const honba = keep ? input.honba : 0;
+    const kyotaku = keep ? input.kyotaku : 0;
+    saveSticky({ oya: input.oya, roundWind: input.roundWind, seatWind: input.seatWind, honba, kyotaku });
+    // 次のアガリの入力は画面の一番上（手牌入力）から始める
+    window.scrollTo({ top: 0, left: 0 });
     setInput((i) => ({
       ...i,
+      honba,
+      kyotaku,
       concealed: [],
       melds: [],
       winningTile: null,
