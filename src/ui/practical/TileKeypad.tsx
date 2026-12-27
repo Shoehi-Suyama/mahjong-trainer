@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import Tile from '../Tile';
 import { type TileId } from '../../core/tiles';
 
@@ -18,6 +19,10 @@ interface TileKeypadProps {
 }
 
 export default function TileKeypad({ onPick, counts, disabled, size = 'md' }: TileKeypadProps) {
+  // iPhone では、近い位置を素早く連続タップすると2回目の click が1回目の牌に流れることがある
+  // （ダブルタップ判定）。click は使わず、pointerdown→pointerup の「押した牌」で確定する。
+  // スクロール開始時は pointercancel になるので、スクロール操作では牌は入らない。
+  const down = useRef<{ pid: number; id: TileId; x: number; y: number } | null>(null);
   return (
     <div className="keypad">
       {GROUPS.map((g) => (
@@ -32,7 +37,23 @@ export default function TileKeypad({ onPick, counts, disabled, size = 'md' }: Ti
                   key={id}
                   className="keypad-tile"
                   disabled={off}
-                  onClick={() => onPick(id)}
+                  onPointerDown={(e) => {
+                    down.current = { pid: e.pointerId, id, x: e.clientX, y: e.clientY };
+                  }}
+                  onPointerUp={(e) => {
+                    const d = down.current;
+                    down.current = null;
+                    if (off || !d || d.pid !== e.pointerId || d.id !== id) return;
+                    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+                    onPick(id);
+                  }}
+                  onPointerCancel={() => {
+                    down.current = null;
+                  }}
+                  onClick={(e) => {
+                    // マウス/タッチは pointerup で処理済み。キーボード操作(detail=0)だけここで拾う
+                    if (e.detail === 0 && !off) onPick(id);
+                  }}
                 >
                   <Tile id={id} size={size} />
                   {n > 0 && <span className="keypad-count">×{n}</span>}
