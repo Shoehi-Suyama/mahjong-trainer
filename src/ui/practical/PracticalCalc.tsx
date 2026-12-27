@@ -62,8 +62,7 @@ export default function PracticalCalc() {
       base.oya = sticky.oya;
       base.roundWind = sticky.roundWind;
       base.seatWind = sticky.seatWind;
-      base.honba = sticky.honba;
-      base.kyotaku = sticky.kyotaku;
+      // 本場・供託は起動時に持ち越さず 0 から始める（親・場風・自風のみ持ち越し）
     }
     return base;
   });
