@@ -205,7 +205,8 @@ export default function PracticalCalc() {
           ))}
           {sorted.length === 0 && <span className="hand-empty">下の牌をタップ</span>}
         </div>
-        <div className="practice-actions" style={{ justifyContent: 'flex-start' }}>
+        {/* 文言・行数を入力の進行で変えない（変わるとキーパッドが動いてタップがずれる） */}
+        <div className="practice-actions win-actions">
           <button
             className={`ghost-btn small${pickWin ? ' active' : ''}`}
             onClick={() => setPickWin((v) => !v)}
@@ -213,9 +214,7 @@ export default function PracticalCalc() {
           >
             {pickWin ? 'アガリ牌にする牌をタップ' : 'アガリ牌を変更'}
           </button>
-          <span style={{ fontSize: '0.8rem', color: '#777', alignSelf: 'center' }}>
-            アガリ牌：<b>{input.winningTile ? '設定済み' : '最後に追加した牌'}</b>（手牌タップで削除）
-          </span>
+          <span className="win-note">最後の牌＝アガリ牌／手牌タップで削除</span>
         </div>
         <TileKeypad onPick={addTile} counts={counts} disabled={() => handFull} />
       </div>

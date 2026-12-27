@@ -487,9 +487,23 @@ button {
 }
 .sec-grid .sec-head { margin-bottom: 4px; }
 
-.keypad { margin-top: 10px; }
+/* アガリ牌の案内は常に同じ高さ・1行固定（入力中にキーパッドが動かないように） */
+.win-actions { flex-direction: column; align-items: flex-start; gap: 2px; }
+.win-actions .ghost-btn { white-space: nowrap; }
+.win-note {
+  font-size: 0.78rem;
+  color: #777;
+  line-height: 1.5;
+  height: 1.5em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* キーパッドはカード余白ぶん広げ、1牌のタップ範囲を大きくする */
+.keypad { margin: 10px -8px 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .keypad-group { margin-bottom: 8px; }
-.keypad-label { font-size: 0.72rem; color: #888; margin-bottom: 3px; }
+.keypad-label { font-size: 0.72rem; color: #888; margin-bottom: 3px; padding-left: 8px; }
 /* 1〜9（字牌は7種）を必ず横1列に並べる。牌はセル幅に合わせて縮むので端末幅に依存しない。
    タップ範囲はセル全体（gap:0＋ボタン内 padding）にして、隣の牌に反応しないようにする */
 .keypad-row {
