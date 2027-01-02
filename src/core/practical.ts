@@ -1,7 +1,7 @@
 // 実戦用 点数計算モードの入力データ構造と検証（仕様 #29, #41, #42）。
 // 計算そのものは既存の analyzeHand を再利用する。UI からは独立。
 
-import { type TileId, type HonorTileId } from './tiles';
+import { ALL_TILE_IDS, type TileId, type HonorTileId } from './tiles';
 import { type Meld, isAgari } from './hand';
 import { analyzeHand, type AnalyzeResult } from './analyze';
 
@@ -56,6 +56,20 @@ export function emptyPracticalInput(): PracticalInput {
     honba: 0,
     kyotaku: 0,
   };
+}
+
+/**
+ * 手牌が残り1枚のとき、加えるとアガリの形になる牌の集合を返す（役の有無は見ない）。
+ * 残り1枚でなければ null。テンパイしていなければ空集合。
+ */
+export function agariCandidates(concealed: TileId[], melds: Meld[]): Set<TileId> | null {
+  if (concealed.length !== 14 - 3 * melds.length - 1) return null;
+  const used = [...concealed, ...melds.flatMap((m) => m.tiles)];
+  return new Set(
+    ALL_TILE_IDS.filter(
+      (t) => used.filter((u) => u === t).length < 4 && isAgari([...concealed, t], melds),
+    ),
+  );
 }
 
 /** 計算前チェック（仕様 #29）。問題なければ空配列。 */

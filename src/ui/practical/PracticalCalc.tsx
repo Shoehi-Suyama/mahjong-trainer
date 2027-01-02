@@ -14,6 +14,7 @@ import {
   emptyPracticalInput,
   validatePractical,
   calcPractical,
+  agariCandidates,
 } from '../../core/practical';
 import { sortTileIds, type HonorTileId, type TileId } from '../../core/tiles';
 import type { Meld } from '../../core/hand';
@@ -89,6 +90,8 @@ export default function PracticalCalc() {
   }, [input.concealed, input.melds]);
   const winIdx = input.winningTile ? sorted.indexOf(input.winningTile) : -1;
   const handFull = input.concealed.length >= need;
+  // 残り1枚のときは、アガリの形になる牌だけ選べるようにする（それ以外は null）
+  const waits = useMemo(() => agariCandidates(input.concealed, input.melds), [input.concealed, input.melds]);
 
   function addTile(id: TileId) {
     patch((i) => {
@@ -222,9 +225,19 @@ export default function PracticalCalc() {
           >
             {pickWin ? 'アガリ牌にする牌をタップ' : 'アガリ牌を変更'}
           </button>
-          <span className="win-note">最後の牌＝アガリ牌／手牌タップで削除</span>
+          <span className="win-note">
+            {!waits
+              ? '最後の牌＝アガリ牌／手牌タップで削除'
+              : waits.size > 0
+                ? 'アガれる牌だけ選べます／手牌タップで削除'
+                : 'テンパイしていません／手牌タップで直す'}
+          </span>
         </div>
-        <TileKeypad onPick={addTile} counts={counts} disabled={() => handFull} />
+        <TileKeypad
+          onPick={addTile}
+          counts={counts}
+          disabled={(id) => handFull || (waits != null && !waits.has(id))}
+        />
       </div>
 
       {/* 副露 */}

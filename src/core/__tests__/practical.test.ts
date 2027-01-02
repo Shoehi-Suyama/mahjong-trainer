@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseTiles } from '../tiles';
-import { emptyPracticalInput, validatePractical, calcPractical } from '../practical';
+import { emptyPracticalInput, validatePractical, calcPractical, agariCandidates } from '../practical';
 import type { PracticalInput } from '../practical';
 
 function base(over: Partial<PracticalInput>): PracticalInput {
@@ -100,5 +100,30 @@ describe('calcPractical', () => {
       }),
     );
     expect(r.han.yaku.map((y) => y.name)).toContain('嶺上開花');
+  });
+});
+
+describe('agariCandidates（残り1枚のアガリ牌）', () => {
+  const waits = (hand: string) => [...(agariCandidates(parseTiles(hand), []) ?? [])].sort();
+
+  it('23456の三面待ちは3種だけ', () => {
+    expect(waits('23m 456m 789p 123s 55s')).toEqual(['man1', 'man4', 'man7']);
+  });
+
+  it('七対子の単騎待ち', () => {
+    expect(waits('11m 33m 55p 77p 22s 99s 5z')).toHaveLength(1);
+  });
+
+  it('国士無双十三面は13種', () => {
+    expect(waits('19m 19p 19s 1234567z')).toHaveLength(13);
+  });
+
+  it('手内で4枚使った牌は候補にしない', () => {
+    expect(waits('1111m 23m 456p 789s 55s')).not.toContain('man1');
+  });
+
+  it('テンパイしていなければ空、残り1枚でなければ null', () => {
+    expect(waits('147m 258p 369s 1234z')).toEqual([]);
+    expect(agariCandidates(parseTiles('123m'), [])).toBeNull();
   });
 });
